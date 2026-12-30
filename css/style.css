@@ -168,7 +168,7 @@ a:focus-visible, button:focus-visible {
 
 .projects { padding-bottom: 3rem; }
 .board {
-  position: relative; display: grid; gap: 3.5rem; grid-template-columns: 1fr;
+  position: relative; display: grid; gap: 4.5rem; grid-template-columns: 1fr;
   list-style: none; margin: 0; padding: 0;
 }
 .board[hidden] { display: none; }
@@ -305,7 +305,7 @@ body.lightbox-open { overflow: hidden; }
 
 /* ---------- 11. LARGER SCREENS ---------- */
 @media (min-width: 600px) {
-  .board { grid-template-columns: repeat(2, 1fr); gap: 3.5rem 4rem; }   /* tablets: 2 per row, staggered */
+  .board { grid-template-columns: repeat(2, 1fr); gap: 5.5rem 4rem; }   /* tablets: 2 per row, staggered */
   .board > li:nth-of-type(even) { --drop: 28px; }
 }
 @media (min-width: 800px) {
@@ -315,7 +315,7 @@ body.lightbox-open { overflow: hidden; }
   .story > li:nth-of-type(even) { margin-left: auto; }
 }
 @media (min-width: 960px) {
-  .board { grid-template-columns: repeat(3, 1fr); gap: 3.5rem 4.5rem; }   /* desktop: 3 per row */
+  .board { grid-template-columns: repeat(3, 1fr); gap: 5.5rem 4.5rem; }   /* desktop: 3 per row */
   .lb-prev, .lb-next { bottom: auto; top: 50%; transform: translateY(-50%); }
   .lb-prev { left: 1.25rem; }
   .lb-next { right: 1.25rem; }

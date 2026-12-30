@@ -67,7 +67,7 @@ function smoothNoise(rand, n) {            // smooth wobbling number between 0 a
   };
 }
 /* Turns an SVG path "d" into a filled ribbon shape with a changing width. */
-function ribbon(svg, d, width, rand) {
+function ribbon(svg, d, width, rand, startFull) {
   var p = document.createElementNS(NS, 'path');
   p.setAttribute('d', d);
   svg.appendChild(p);
@@ -81,7 +81,7 @@ function ribbon(svg, d, width, rand) {
     var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)];
     var tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.sqrt(tx * tx + ty * ty) || 1;
     var nx = -ty / tl, ny = tx / tl, t = i / n;
-    var taper = Math.pow(Math.min(1, t / 0.08, (1 - t) / 0.12), 0.8);
+    var taper = Math.pow(Math.min(1, startFull ? 1 : t / 0.08, (1 - t) / 0.12), 0.8);
     var w = width * (0.35 + 1.0 * nz(t)) * (0.2 + 0.8 * taper) / 2;
     left.push([pts[i][0] + nx * w, pts[i][1] + ny * w]);
     right.push([pts[i][0] - nx * w, pts[i][1] - ny * w]);
@@ -175,17 +175,57 @@ function sketchRect(w, h, M, rand) {
   }
   return { strokes: strokes, widths: widths };
 }
-/* A loose arrow from A to B: one curved stroke plus two short strokes for the head. */
-function sketchArrow(svg, ax, ay, bx, by, rand) {
+/* A loose arrow from A to B: one curved stroke plus two short strokes for the head.
+   "rects" are the cards on the page: the arrow bends around them (a slightly rounder turn, only
+   as much as needed) so it never runs behind a card. */
+function sketchArrow(svg, ax, ay, bx, by, rand, rects, gapY) {
   var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy) || 1;
-  var bend = (rand() < 0.5 ? -1 : 1) * Math.min(60, len * (0.15 + rand() * 0.2));
-  var cx = (ax + bx) / 2 - dy / len * bend, cy = (ay + by) / 2 + dx / len * bend;
-  addShape(svg, ribbon(svg, 'M' + ax.toFixed(1) + ' ' + ay.toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1), 3, rand));
-  var tx = bx - cx, ty = by - cy, tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
-  [0.5, -0.5].forEach(function (ang) {
-    var c = Math.cos(ang), s = Math.sin(ang), hl = 13 + rand() * 8;
-    var hx = bx - (tx * c - ty * s) * hl, hy = by - (tx * s + ty * c) * hl;
-    addShape(svg, ribbon(svg, 'M' + bx.toFixed(1) + ' ' + by.toFixed(1) + ' L' + hx.toFixed(1) + ' ' + hy.toFixed(1), 2.8, rand));
+  var sign = rand() < 0.5 ? -1 : 1, base = Math.min(60, len * (0.15 + rand() * 0.2));
+  function ctrl(bend) { return [(ax + bx) / 2 - dy / len * bend, (ay + by) / 2 + dx / len * bend]; }
+  function hits(c) {                          // how many sample points of the curve are inside a card (plus its sketch frame)
+    var n = 0, m = 16;
+    for (var t = 0.1; t <= 0.9; t += 0.05) {
+      var x = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * c[0] + t * t * bx;
+      var y = (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * c[1] + t * t * by;
+      for (var i = 0; i < (rects || []).length; i++) {
+        var r = rects[i];
+        if (x > r.x - m && x < r.x + r.w + m && y > r.y - m && y < r.y + r.h + m) { n++; break; }
+      }
+    }
+    return n;
+  }
+  var bends = [sign * base, -sign * base], mags = [0.25, 0.4];
+  mags.forEach(function (k) { bends.push(sign * len * k, -sign * len * k); });
+  var best = bends[0], bestHits = 1e9, c = ctrl(best);
+  for (var i = 0; i < bends.length; i++) {
+    var cc = ctrl(bends[i]), h = hits(cc);
+    if (h < bestHits) { best = bends[i]; bestHits = h; c = cc; }
+    if (h === 0) { break; }
+  }
+  var cx = c[0], cy = c[1], d;
+  if (bestHits > 0 && gapY !== undefined) {
+    /* still blocked: take the channel between the two rows of cards, turning round the corners */
+    var j2 = function (k) { return (rand() - 0.5) * 2 * k; };
+    var pts = [[ax, ay], [ax + j2(4), gapY + j2(3)], [(ax + bx) / 2 + j2(10), gapY + j2(4)], [bx + j2(4), gapY + j2(3)], [bx, by]];
+    d = smoothPath(pts);
+    cx = pts[3][0]; cy = pts[3][1];
+  } else {
+    d = 'M' + ax.toFixed(1) + ' ' + ay.toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+  }
+  addShape(svg, ribbon(svg, d, 3, rand));
+  /* The head points the way the line is really travelling at its end (not just towards the last
+     control point), so the line arrives at the tip from between the two wings. */
+  var hl = 14 + rand() * 5;
+  var tmp = document.createElementNS(NS, 'path');
+  tmp.setAttribute('d', d);
+  svg.appendChild(tmp);
+  var tlen = tmp.getTotalLength(), back = tmp.getPointAtLength(Math.max(0, tlen - hl * 1.3));
+  svg.removeChild(tmp);
+  var tx = bx - back.x, ty = by - back.y, tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+  [0.52, -0.52].forEach(function (ang) {
+    var cs = Math.cos(ang), sn = Math.sin(ang), w = hl * (0.9 + rand() * 0.2);
+    var hx = bx - (tx * cs - ty * sn) * w, hy = by - (tx * sn + ty * cs) * w;
+    addShape(svg, ribbon(svg, 'M' + bx.toFixed(1) + ' ' + by.toFixed(1) + ' L' + hx.toFixed(1) + ' ' + hy.toFixed(1), 2.6, rand, true));   // full width at the tip, tapering outwards
   });
 }
 
@@ -277,21 +317,28 @@ function drawFlow(container, items, seed) {
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   while (svg.firstChild) { svg.removeChild(svg.firstChild); }
   var rand = rng(seed);
+  var rects = items.map(function (it) {
+    var d = parseFloat(getComputedStyle(it).getPropertyValue('--drop')) || 0;
+    return { x: it.offsetLeft, y: it.offsetTop + d, w: it.offsetWidth, h: it.offsetHeight };
+  });
   for (var i = 0; i < items.length - 1; i++) {
-    var a = items[i], b = items[i + 1];
-    var ad = parseFloat(getComputedStyle(a).getPropertyValue('--drop')) || 0;
-    var bd = parseFloat(getComputedStyle(b).getPropertyValue('--drop')) || 0;
-    var ar = { x: a.offsetLeft, y: a.offsetTop + ad, w: a.offsetWidth, h: a.offsetHeight };
-    var br = { x: b.offsetLeft, y: b.offsetTop + bd, w: b.offsetWidth, h: b.offsetHeight };
+    var ar = rects[i], br = rects[i + 1];
     var group = document.createElementNS(NS, 'g');
     group.setAttribute('class', 'flow-arrow');
     group.dataset.after = i;
     svg.appendChild(group);
     var sameRow = Math.abs(ar.y - br.y) < ar.h * 0.6;
+    var space = sameRow ? br.x - (ar.x + ar.w) : br.y - (ar.y + ar.h);
+    var G = Math.max(9, Math.min(22, space * 0.27));   // arrows start and end this far from a card's frame
     if (sameRow) {                              // side by side: arrow across the gap
-      sketchArrow(group, ar.x + ar.w + 8, ar.y + ar.h * 0.45, br.x - 8, br.y + br.h * 0.45, rand);
+      sketchArrow(group, ar.x + ar.w + G, ar.y + ar.h * 0.45, br.x - G, br.y + br.h * 0.45, rand, rects);
     } else {                                    // next row: arrow from underneath to the top of the next
-      sketchArrow(group, ar.x + ar.w / 2, ar.y + ar.h + 10, br.x + br.w / 2, br.y - 10, rand);
+      var rowBottom = 0, nextTop = 1e9;           // the empty channel between this row of cards and the next
+      rects.forEach(function (r) {
+        if (Math.abs(r.y - ar.y) < 70) { rowBottom = Math.max(rowBottom, r.y + r.h); }
+        if (Math.abs(r.y - br.y) < 70) { nextTop = Math.min(nextTop, r.y); }
+      });
+      sketchArrow(group, ar.x + ar.w / 2, ar.y + ar.h + G, br.x + br.w / 2, br.y - G, rand, rects, (rowBottom + nextTop) / 2);
     }
   }
 }
