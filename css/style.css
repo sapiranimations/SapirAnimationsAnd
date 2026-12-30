@@ -1,0 +1,329 @@
+/* ==========================================================
+   style.css — the one shared stylesheet (storyboard version)
+   Sections: 1 Variables · 2 Base · 3 Header · 4 Intro · 5 Panels
+             6 Home (reel + projects) · 7 Project page · 8 Contact
+             9 Footer · 10 Lightbox · 11 Larger screens · 12 Reduced motion
+   ========================================================== */
+
+/* ---------- 1. VARIABLES (change colors and fonts here) ---------- */
+:root {
+  --color-bg:      #0B0D10;  /* near-black board background */
+  --color-surface: #15181D;  /* inside of panels */
+  --color-frame:   #D6DBE2;  /* light panel frame lines */
+  --color-text:    #E8ECF1;  /* main text */
+  --color-muted:   #9AA4B2;  /* captions, secondary text */
+  --color-pencil:  #C3CAD3;  /* handwritten labels, like graphite */
+  --color-accent:  #D2306B;  /* pink: buttons, focus outlines, hover lines (clickable things only) */
+  --color-accent-text: #D94F81; /* lighter pink for small text links (passes 4.5:1 contrast) */
+  --color-border:  #262B33;  /* subtle dividers */
+
+  --font-hand: "Just Me Again Down Here", "Segoe Script", cursive;  /* headings, labels, captions */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --max-width: 1100px;
+  --gap: 2.25rem;  /* space between cards (the sketched lines overshoot a little) */
+  --frame: 2px;   /* thickness of every panel frame */
+}
+
+/* ---------- 2. BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 300;   /* thin body text */
+  line-height: 1.6;
+}
+
+img, video { max-width: 100%; height: auto; display: block; }
+
+h1, h2, h3 {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0 0 .5em;
+}
+h1 { font-size: clamp(2.8rem, 8vw, 4.2rem); }
+h2 { font-size: clamp(2.2rem, 5vw, 2.8rem); }
+h3 { font-size: 2rem; }
+
+p { margin: 0 0 1em; }
+a { color: var(--color-accent-text); text-underline-offset: .2em; }
+.sketchy a.has-line { text-decoration: none; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* Visible focus outline for keyboard users */
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.container { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; /* side space so sketched frames never touch the screen edge */ }
+.muted { color: var(--color-muted); }
+
+/* Text only screen readers announce */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* "Skip to content" link (appears when you press Tab) */
+.skip-link {
+  position: absolute; left: -999px; top: 0;
+  background: var(--color-accent); color: #FFFFFF;
+  padding: .5rem 1rem; z-index: 100;
+}
+.skip-link:focus { left: 0; }
+
+/* ---------- 3. HEADER / NAV ---------- */
+.site-header { border-bottom: 1px solid var(--color-border); }
+.site-header .container {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem 1.5rem; padding-top: 1rem; padding-bottom: 1rem;
+}
+.site-name {
+  font-family: var(--font-hand); font-size: 2.25rem; line-height: 1;
+  color: var(--color-text); text-decoration: none;
+}
+.site-nav ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+.site-nav a {
+  font-family: var(--font-hand); font-size: 1.6rem; line-height: 1.1;
+  color: var(--color-text); text-decoration: none; padding: .25rem 0;
+}
+.site-nav a:hover, .site-nav a[aria-current="page"] {
+  color: var(--color-accent-text);
+}
+/* drawn underline (js/main.js draws the line) */
+.has-line { position: relative; }
+.sketch-underline {
+  position: absolute; left: -4px; bottom: -7px; width: calc(100% + 8px); height: 12px;
+  overflow: visible; pointer-events: none; fill: currentColor;
+}
+.site-nav a .sketch-underline { opacity: 0; transition: opacity .15s; }
+.site-nav a:hover .sketch-underline, .site-nav a:focus-visible .sketch-underline, .site-nav a[aria-current="page"] .sketch-underline { opacity: 1; }
+.email-link { text-decoration: none; }
+
+/* ---------- 4. INTRO (name + role, written loosely) ---------- */
+.intro { margin: 2.5rem 0 2rem; transform: rotate(-1deg); transform-origin: left center; }
+.intro-name { font-family: var(--font-hand); font-size: clamp(3.4rem, 11vw, 6rem); line-height: 1; margin: 0; }
+.intro-role { font-family: var(--font-hand); font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; margin: .25rem 0 0 .25rem; color: var(--color-pencil); }
+
+/* ---------- 5. PANELS (one frame style used everywhere) ---------- */
+.panel {
+  position: relative; background: var(--color-surface);
+  border: var(--frame) solid var(--color-frame); border-radius: 2px;
+  transition: transform .2s, border-color .2s;
+}
+.panel { transform: translateY(var(--drop, 0px)) rotate(var(--tilt, 0deg)); }
+.panel:hover { border-color: var(--color-accent); transform: translateY(calc(var(--drop, 0px) - 3px)) rotate(var(--tilt, 0deg)); }
+.panel-image { position: relative; display: block; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+.panel-image img { width: 100%; height: 100%; object-fit: cover; }
+/* two pictures side by side in one card */
+.pair-images { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #000; }
+.pair-images .shot-open:focus-visible { outline-offset: -3px; }
+/* description written inside the card, under the caption */
+.shot-text { display: block; margin-top: .5rem; text-align: left; font-size: .95rem; line-height: 1.6; color: var(--color-muted); }
+/* drawings / turnarounds: show the whole picture, not a 16:9 crop */
+.panel-image--still { aspect-ratio: auto; background: transparent; }
+.panel-image--still img { height: auto; }
+.panel-body { display: block; padding: .9rem 1rem 1.1rem; }
+.panel-label {
+  display: block; font-family: var(--font-hand); font-size: 1.4rem; line-height: 1.1;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--color-pencil);
+  margin: 0 0 .25rem;
+}
+.panel-caption, .shot-caption { display: block; color: var(--color-muted); margin: 0; }
+.panel h3 { margin: 0 0 .25rem; }
+
+/* Panels that are a single link or button: the whole panel is clickable */
+.panel-link, .shot-open {
+  display: block; width: 100%; padding: 0; border: 0; background: transparent;
+  color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+}
+
+/* Play ring drawn over thumbnails */
+.video-play-icon {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 4rem; height: 4rem; border-radius: 50%;
+  background: rgba(11, 13, 16, .75); border: var(--frame) solid var(--color-frame);
+  transition: transform .2s, border-color .2s;
+}
+.video-play-icon::after {            /* the play triangle */
+  content: ""; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%);
+  border-style: solid; border-width: .7rem 0 .7rem 1.1rem;
+  border-color: transparent transparent transparent var(--color-frame);
+}
+.panel:hover .video-play-icon, .video-play:hover .video-play-icon {
+  transform: translate(-50%, -50%) scale(1.08); border-color: var(--color-accent);
+}
+
+/* ---------- 6. HOME: ANIMATIC + SCENE BOARD ---------- */
+.reel { margin-bottom: 2.5rem; }
+.reel .panel:hover { transform: none; }   /* big video panel stays still */
+.video-embed { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.video-embed iframe, .video-embed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.video-play { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+
+.projects { padding-bottom: 3rem; }
+.board {
+  position: relative; display: grid; gap: 3.5rem; grid-template-columns: 1fr;
+  list-style: none; margin: 0; padding: 0;
+}
+.board[hidden] { display: none; }
+.board > li { position: relative; z-index: 1; transition: transform .55s ease-in, opacity .45s ease-in, border-color .2s; }
+/* when a project is picked, the other cards slide out of the page */
+.board > li.away-left  { transform: translateX(-130vw) rotate(-10deg); opacity: 0; pointer-events: none; }
+.board > li.away-right { transform: translateX(130vw) rotate(10deg);  opacity: 0; pointer-events: none; }
+.board.is-open .flow-arrows { opacity: 0; }
+.projects { overflow-x: clip; }
+
+/* Hand-drawn arrows between cards / story items (drawn by js/main.js) */
+.flow-arrows {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none; z-index: 0; fill: var(--color-pencil);
+  transition: opacity .3s;
+}
+.board .flow-arrow { opacity: .9; }
+.story .flow-arrow { opacity: 0; transition: opacity .8s .25s; }
+.story .flow-arrow.shown, .story.all-shown .flow-arrow { opacity: .9; }
+
+/* ---------- 7. PROJECT PAGE ---------- */
+.project-page { padding: 2.5rem 0 3rem; }
+.project-header h1 { margin-bottom: .15em; }
+.details-line { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 1rem 0 0; color: var(--color-muted); }
+.details-line div { display: flex; gap: .5rem; }
+.details-line dt { font-family: var(--font-hand); font-size: 1.35rem; text-transform: uppercase; letter-spacing: .04em; color: var(--color-pencil); }
+.details-line dd { margin: 0; align-self: center; }
+.story {
+  position: relative; display: flex; flex-direction: column; gap: 4.5rem;
+  list-style: none; margin: 3rem 0 0; padding: 0;
+}
+.story > li { position: relative; z-index: 1; width: 100%; }
+/* items appear as you scroll to them (only when the script is running) */
+.sketchy .story > li {
+  opacity: 0; transform: translateY(34px) rotate(var(--tilt, 0deg));
+  transition: opacity .7s ease-out, transform .7s ease-out;
+}
+.sketchy .story > li.in-view { opacity: 1; transform: rotate(var(--tilt, 0deg)); }
+.sketchy .story > li.in-view:hover { transform: translateY(-3px) rotate(var(--tilt, 0deg)); transition-duration: .2s; }
+.story-view { padding-top: 1rem; padding-bottom: 3rem; scroll-margin-top: 1rem; }
+.story-view h1:focus { outline: none; }
+.back-btn {
+  background: transparent; border: 0; color: var(--color-text); cursor: pointer;
+  font-family: var(--font-hand); font-size: 1.9rem; line-height: 1.1; padding: .25rem .5rem; margin: 0 0 1rem -.5rem;
+}
+.back-btn:hover { color: var(--color-accent-text); }
+.shot-open:focus-visible { outline-offset: -3px; }
+.project-note { margin-top: 2.5rem; max-width: 46rem; }
+.project-note h2 { font-size: 2rem; }
+.next-project { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); }
+.next-project a { font-family: var(--font-hand); font-size: 1.8rem; }
+
+/* ---------- 8. ABOUT / CONTACT ---------- */
+.contact { padding: 3rem 0 2rem; scroll-margin-top: 1rem; }
+.contact .panel { padding: 1.5rem; margin-top: 1.5rem; }
+.contact .panel:hover { transform: rotate(var(--tilt, 0deg)); border-color: var(--color-frame); }
+.email-link {
+  display: inline-block; font-family: var(--font-hand);
+  font-size: clamp(2.2rem, 8vw, 3.4rem); word-break: break-word; margin: .5rem 0 1.5rem;
+}
+.profile-links { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; padding: 0; margin: 0; }
+.profile-links a {
+  display: inline-block; padding: .5rem 1.1rem; border: var(--frame) solid var(--color-frame);
+  border-radius: 2px; text-decoration: none; font-family: var(--font-hand); font-size: 1.6rem; line-height: 1.1;
+}
+.profile-links a:hover { border-color: var(--color-accent); color: var(--color-accent-text); }
+.profile-links a { position: relative; }
+.sketchy .profile-links a { border-color: transparent; }
+.sketchy .profile-links a:hover .sketch-frame, .sketchy .profile-links a:focus-visible .sketch-frame { fill: var(--color-accent); }
+
+/* ---------- 9. FOOTER ---------- */
+.site-footer { border-top: 1px solid var(--color-border); margin-top: 2rem; padding: 1.5rem 0; color: var(--color-muted); font-size: .95rem; }
+.site-footer .container { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+
+/* ---------- 9b. SKETCHED FRAMES ----------
+   js/main.js adds the class "sketchy" to <html> and draws each frame as a loose,
+   hand-drawn ribbon (thick and thin along its length), overlapping where it ends. */
+.sketchy .panel { border-color: transparent; }
+.sketchy .panel:hover { border-color: transparent; }
+.sketch-frame {
+  position: absolute; left: -14px; top: -14px; width: calc(100% + 28px); height: calc(100% + 28px);
+  overflow: visible; pointer-events: none; fill: var(--color-frame); stroke: none;
+}
+.sketch-frame .faint { opacity: .5; }
+.sketchy .panel:hover > .sketch-frame, .sketchy .panel:focus-within > .sketch-frame { fill: var(--color-accent); }
+/* Contact: the big panel stays calm; the email and each profile link light up pink on their own */
+.sketchy .contact .panel:hover > .sketch-frame, .sketchy .contact .panel:focus-within > .sketch-frame { fill: var(--color-frame); }
+.email-link, .profile-links a { color: var(--color-text); }
+.email-link:hover, .email-link:focus-visible, .profile-links a:hover, .profile-links a:focus-visible { color: var(--color-accent-text); }
+.sketchy .board > li:nth-of-type(odd), .sketchy .story > li:nth-of-type(odd) { --tilt: -0.5deg; }
+.sketchy .board > li:nth-of-type(even), .sketchy .story > li:nth-of-type(even) { --tilt: 0.4deg; }
+.sketchy .board > li:nth-of-type(3n), .sketchy .story > li:nth-of-type(3n) { --tilt: -0.2deg; }
+
+/* ---------- 9c. THINNER HANDWRITING ----------
+   The handwriting font only comes in one weight, so we shave it: a thin outline in the
+   background colour is painted over the edge of each letter. --shave-bg must match what the
+   text sits on (page background, panel surface or the lightbox). Make the stroke bigger for
+   thinner letters, smaller (or 0) for thicker ones. */
+:root { --shave-bg: var(--color-bg); --shave: .02em; }
+.panel { --shave-bg: var(--color-surface); }
+.lightbox { --shave-bg: #05060a; }
+h1, h2, h3, .site-name, .site-nav a, .intro-name, .intro-role, .panel-label, .details-line dt,
+.back-btn, .next-project a, .email-link, .profile-links a, .lb-caption {
+  -webkit-text-stroke: var(--shave) var(--shave-bg);
+}
+
+/* ---------- 10. LIGHTBOX (opened by js/main.js) ---------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1rem; padding: 3.5rem 1rem 1.5rem;
+  background: rgba(5, 6, 8, .94);
+}
+.lightbox[hidden] { display: none; }
+body.lightbox-open { overflow: hidden; }
+.lb-stage { display: flex; align-items: center; justify-content: center; width: 100%; flex: 1; min-height: 0; }
+.lb-image { max-width: min(100%, 1400px); max-height: 100%; width: auto; height: auto; object-fit: contain; border: var(--frame) solid var(--color-frame); }
+.lb-video {
+  width: min(100%, calc((100vh - 9rem) * 16 / 9)); aspect-ratio: 16 / 9; height: auto;
+  border: var(--frame) solid var(--color-frame); background: #000;
+}
+.lb-caption { font-family: var(--font-hand); font-size: 1.5rem; margin: 0; color: var(--color-text); text-align: center; }
+.lb-btn {
+  position: absolute; width: 3rem; height: 3rem; border-radius: 50%; cursor: pointer;
+  border: var(--frame) solid var(--color-frame); background: rgba(11, 13, 16, .85);
+  color: var(--color-text); font-size: 1.6rem; line-height: 1;
+}
+.lb-btn:hover { border-color: var(--color-accent); color: var(--color-accent-text); }
+.lb-close { top: .75rem; right: .75rem; font-size: 2rem; }
+.lb-prev, .lb-next { bottom: .75rem; }
+.lb-prev { left: .75rem; }
+.lb-next { right: .75rem; }
+.lb-btn[hidden] { display: none; }
+
+/* ---------- 11. LARGER SCREENS ---------- */
+@media (min-width: 600px) {
+  .board { grid-template-columns: repeat(2, 1fr); gap: 3.5rem 4rem; }   /* tablets: 2 per row, staggered */
+  .board > li:nth-of-type(even) { --drop: 28px; }
+}
+@media (min-width: 800px) {
+  /* a project's items zig-zag down the page, like a comic */
+  .story > li { width: 64%; }
+  .story > li:nth-of-type(odd)  { margin-right: auto; }
+  .story > li:nth-of-type(even) { margin-left: auto; }
+}
+@media (min-width: 960px) {
+  .board { grid-template-columns: repeat(3, 1fr); gap: 3.5rem 4.5rem; }   /* desktop: 3 per row */
+  .lb-prev, .lb-next { bottom: auto; top: 50%; transform: translateY(-50%); }
+  .lb-prev { left: 1.25rem; }
+  .lb-next { right: 1.25rem; }
+}
+
+/* ---------- 12. REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .panel:hover, .reel .panel:hover { transform: translateY(var(--drop, 0px)) rotate(var(--tilt, 0deg)); }
+  .sketchy .story > li { opacity: 1; transform: rotate(var(--tilt, 0deg)); }
+}

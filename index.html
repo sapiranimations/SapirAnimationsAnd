@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sapir Grinberg — Animator, Rigger, Designer &amp; Storyboard Creator</title>
+  <meta name="description" content="Portfolio of Sapir Grinberg: animator, rigger, designer and storyboard creator.">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- Fonts: Just Me Again Down Here (headings, labels, captions) + Inter (body text).
+       display=swap = text shows right away -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Just+Me+Again+Down+Here&display=swap">
+
+  <link rel="stylesheet" href="css/style.css?v=sb28">
+  <script src="js/main.js?v=sb28" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ===== HEADER (same on every page) ===== -->
+  <header class="site-header">
+    <div class="container">
+      <a class="site-name" href="index.html">Sapir Grinberg</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html#work">Work</a></li>
+                    <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <h1 class="visually-hidden">Sapir Grinberg, animator, rigger, designer and storyboard creator</h1>
+
+      <!-- ===== INTRO: name + role, written loosely ===== -->
+      <section class="intro" aria-label="Introduction">
+        <p class="intro-name" aria-hidden="true">Sapir Grinberg</p>
+        <p class="intro-role">Animator, Rigger, Designer &amp; Storyboard Creator</p>
+      </section>
+
+      <!-- ===== SHOWREEL: click-to-load, no autoplay ===== -->
+      <section class="reel" aria-labelledby="reel-heading">
+        <div class="panel">
+          <h2 id="reel-heading" class="visually-hidden">Showreel</h2>
+          <div class="video-embed">
+            <button class="video-play" type="button"
+                    data-embed="https://player.vimeo.com/video/1253045199?h=8587ce010c" data-title="Showreel"
+                    aria-label="Play showreel">
+              <img src="assets/images/reel.jpg" width="1280" height="720"
+                   alt="Showreel title card: handwritten text reading Sapir G.">
+              <span class="video-play-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== PROJECTS: copy one <li> per project; the whole card is one link ===== -->
+    <section class="projects" id="work" aria-labelledby="work-heading">
+      <div class="container">
+        <h2 id="work-heading" class="visually-hidden">Work</h2>
+        <ul class="board">
+
+          <!-- Project card (copy from here...) -->
+          <li class="panel project-panel">
+            <a class="panel-link" href="projects/flight-ng315.html">
+              <span class="panel-image">
+                <img src="assets/images/flight-ng315.jpg" width="1280" height="720" loading="lazy"
+                     alt="Flight NG315 thumbnail: a stylized airliner flying past cartoon clouds in a blue-to-orange sky">
+              </span>
+              <span class="panel-body">
+                <h3>Flight NG315</h3>
+                <span class="panel-caption">A flight attendant gets ready for her dream job.</span>
+              </span>
+            </a>
+          </li>
+          <!-- ...to here) -->
+
+          <li class="panel project-panel">
+            <a class="panel-link" href="projects/rig-demo.html">
+              <span class="panel-image">
+                <img src="assets/images/girlie-final.jpg" width="1280" height="720" loading="lazy"
+                     alt="Girlie, a 3D character in a purple top and blue trousers, standing at a city bus stop at dusk with her hand at her head">
+              </span>
+              <span class="panel-body">
+                <h3>Girlie</h3>
+                <span class="panel-caption">A shy teenager feels more visible than she'd like.</span>
+              </span>
+            </a>
+          </li>
+
+
+
+          <li class="panel project-panel">
+            <a class="panel-link" href="projects/angie.html">
+              <span class="panel-image">
+                <img src="assets/images/project-example-thumb.svg" width="1280" height="720" loading="lazy"
+                     alt="[ANGIE THUMBNAIL DESCRIPTION]">
+              </span>
+              <span class="panel-body">
+                <h3>Angie</h3>
+                <span class="panel-caption">A platformer game.</span>
+              </span>
+            </a>
+          </li>
+
+
+
+
+          <li class="panel project-panel">
+            <a class="panel-link" href="projects/ori.html">
+              <span class="panel-image">
+                <img src="assets/images/project-example-thumb.svg" width="1280" height="720" loading="lazy"
+                     alt="[ORI THUMBNAIL DESCRIPTION]">
+              </span>
+              <span class="panel-body">
+                <h3>Ori</h3>
+                <span class="panel-caption">A short documentary animation about a girl addicted to painkillers.</span>
+              </span>
+            </a>
+          </li>
+
+
+
+          <li class="panel project-panel">
+            <a class="panel-link" href="projects/classic-animation-tests.html">
+              <span class="panel-image">
+                <img src="assets/images/classic-zombie-ant.jpg" width="1280" height="720" loading="lazy"
+                     alt="Classic animation tests: a tiny black ant tumbling in a grey smoky sky beside a huge white shape covered in grey dots">
+              </span>
+              <span class="panel-body">
+                <h3>Classic Animation Tests</h3>
+                <span class="panel-caption">[PROJECT ONE-LINER]</span>
+              </span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </section>
+    <!-- ===== CONTACT (the nav "Contact" link jumps here) ===== -->
+    <section class="contact" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <h2 id="contact-heading">Contact</h2>
+        <div class="panel">
+          <!-- Email: large and obvious -->
+          <a class="email-link" href="mailto:sapirg4@gmail.com">sapirg4@gmail.com</a>
+
+          <!-- Profile links (add or remove as needed) -->
+          <h3>Find me online</h3>
+          <ul class="profile-links">
+            <li><a href="https://www.linkedin.com/in/sapir-grinberg" aria-label="Sapir Grinberg on LinkedIn">LinkedIn</a></li>
+            <li><a href="https://www.instagram.com/sapir_grinberg_/" aria-label="Sapir Grinberg on Instagram">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER (same on every page) ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span class="js-year">2026</span> Sapir Grinberg · <a href="mailto:sapirg4@gmail.com">sapirg4@gmail.com</a></p>
+      <ul>
+        <li><a href="https://www.linkedin.com/in/sapir-grinberg">LinkedIn</a></li>
+        <li><a href="https://www.instagram.com/sapir_grinberg_/">Instagram</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
